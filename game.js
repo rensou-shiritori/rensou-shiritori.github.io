@@ -168,7 +168,7 @@ function hurt() {
   S.lives[S.turn]--; if (S.lives[S.turn] > 0) return true;
   finish(S.turn, S.names[S.turn] + 'のハートがなくなったよ'); return false;
 }
-/* 番を相手にわたす（パス、時間切れ） */
+/* ハートを1つ減らして、番を相手にわたす（NG、パス、時間切れ） */
 function skip(label) {
   remember(); const who = S.names[S.turn];
   S.step = 'play'; S.try = null; S.busy = false; S.miss++;
@@ -189,9 +189,7 @@ function accept(t, note) {
 }
 function reject(note, canAppeal) {
   if (canAppeal) { S.step = 'appeal'; say('NG！ ' + note + ' どうつながるか、1回だけ説明できるよ。', 'ng'); return draw(); }
-  remember(); S.step = 'play'; S.try = null; S.miss++;
-  if (!hurt()) return;
-  say(`NG、ハート−1。${note} 別の言葉でもう一回！`, 'ng'); resetClock(); draw();
+  skip('NGでハート−1');
 }
 function chainCheck(word, r) {
   const need = last(cur().reading);
