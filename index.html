@@ -80,7 +80,7 @@ details summary::after{content:"＋";margin-left:auto}details[open] summary::aft
     <label for="loose" style="grid-column:1/-1">濁点・半濁点<select id="loose"><option value="1" selected>ゆるめ（「ぎ」→「き」もOK）</option><option value="0">そのまま（「ぎ」→「ぎ」だけ）</option></select></label>
   </div></details>
   <details id="learnBox"><summary>くーちゃんが覚えたこと</summary><style>#learned{list-style:none;margin:8px 0;padding:0;max-height:300px;overflow:auto}#learned li{display:flex;gap:8px;align-items:center;font-size:14px;border-bottom:1px solid var(--line)}#learned span{flex:1;overflow-wrap:anywhere}#learned button{flex:none;font-size:13px}</style>
-    <p class="note">くーちゃんが理解できた説明は、自動で送られて、みんなのゲームに組み込まれるよ（つながりは1時間くらい、新しい言葉は2人以上が教えた時）。説明文は、対戦相手に伝わるほか、組み込みのために外部のサービスに12時間置かれて、その間は他の人も読めるんだ。個人的なことは書かないでね。</p><p class="note" id="learnNone" style="margin-top:8px;font-weight:700">まだ教わったことはないよ。</p><ul id="learned"></ul><button id="copyL" style="border:2px solid var(--ink)" hidden>全部コピー</button></details>
+    <p class="note">くーちゃんが理解できた説明は、この端末で次から採点に使うよ。オンラインで対戦すると、おたがいの覚えたこと（説明文も）が相手の端末に伝わるから、個人的なことは書かないでね。</p><p class="note" id="learnNone" style="margin-top:8px;font-weight:700">まだ教わったことはないよ。</p><ul id="learned"></ul><button id="copyL" style="border:2px solid var(--ink)" hidden>全部コピー</button></details>
   <details><summary>ルール</summary><p class="note">前の言葉の最後の音で始まり、しかも前の言葉から連想できる言葉をつなぐよ。くーちゃんが連想度を100点満点で採点して、10回ずつ言った合計が高い方の勝ち。連想がNG、「ん」で終わる、パス、時間切れは0点で、1回分に数えるよ。採点は「意味の近さ」「思いつきやすさ」「一緒に使われているか」「つながりの濃さ」の4項目が25点ずつ。ミニくーちゃんは言葉の意味と使われ方を調べて計算しているよ。使われ方を調べられない時は、意味だけで採点するよ。</p><p class="note">「ハートがなくなるまで」を選ぶと、NG、パス、時間切れでハートが1つ減り、なくなるか「ん」で終わったら負け。</p><p class="note">NGでも1回だけ理由を説明して再判定してもらえるよ。くーちゃんが知らない言葉も、説明すれば覚えてくれるよ。教わった言葉は合計60点まで。小さい「ゃ」は「や」、のばす音「ー」はその前の音でつないでね。続けて2人ともパスしたら、新しい言葉に変わるよ。</p></details>
 </div>
 </section>
@@ -122,7 +122,7 @@ details summary::after{content:"＋";margin-left:auto}details[open] summary::aft
 <div id="clock" hidden><i></i></div>
 <form id="play"><div class="row"><input id="ans" maxlength="20" autocomplete="off" autocapitalize="off" enterkeyhint="send" aria-label="つなげる言葉"><button class="go" id="send" style="flex:none">つなぐ</button></div>
 <div class="row tools"><button type="button" id="hint"></button><button type="button" id="pass">パス ♥−1</button><button type="button" id="undo">1手もどす</button></div></form>
-<form id="appeal" hidden><input id="why" maxlength="80" autocomplete="off" placeholder="例：節分の豆まきで鬼に投げるから" aria-label="どうつながるかの説明"><p class="note" style="margin-top:6px">理解できた説明はみんなのゲームに組み込まれるから、個人的なことは書かないでね。</p><div class="row" style="margin-top:8px"><button type="button" id="giveup">あきらめる ♥−1</button><button class="go">説明する</button></div></form>
+<form id="appeal" hidden><input id="why" maxlength="80" autocomplete="off" placeholder="例：節分の豆まきで鬼に投げるから" aria-label="どうつながるかの説明"><p class="note" style="margin-top:6px">覚えた説明は対戦相手にも伝わるから、個人的なことは書かないでね。</p><div class="row" style="margin-top:8px"><button type="button" id="giveup">あきらめる ♥−1</button><button class="go">説明する</button></div></form>
 <div id="vote" class="row" hidden><button id="voteNg">連想できない</button><button class="go" id="voteOk">OK、つながる</button></div>
 <p id="netGame" class="note" role="status" style="text-align:center;margin-top:8px;font-weight:700" hidden></p>
 <ol id="log" aria-label="これまでの言葉"></ol>
@@ -136,7 +136,7 @@ details summary::after{content:"＋";margin-left:auto}details[open] summary::aft
 </section>
 </main>
 
-<script src="brain.js?v=1798355801"></script>
-<script src="game.js?v=1798355801"></script>
+<script src="brain.js?v=1798407918"></script>
+<script src="game.js?v=1798407918"></script>
 </body>
 </html>

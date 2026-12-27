@@ -53,9 +53,8 @@ function relearn() {
   common.words.forEach(e => Brain.learnWord(e)); common.pairs.forEach(e => Brain.learnPair(e, true));
   L.words = L.words.filter(e => Brain.learnWord(e)); L.pairs = L.pairs.filter(e => Brain.learnPair(e)); keepL(); submitL();
 }
-/* この端末で教わった分を、中継サービス(ntfy.sh)に送る。GitHub Actionsが30分おきに集めて確認し、本体に組み込む。
-   中継の置き場所はだれでも読めて、12時間で消える。2日たっても組み込まれていなければ送り直す */
-const INBOX = REPO && 'https://ntfy.sh/' + REPO.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-learn';
+/* この端末で教わった分を送る先。受け取り口が決まるまでは空（送らない） */
+const INBOX = '';
 let sending = false;
 async function submitL() {
   if (!INBOX || sending) return; sending = true;

@@ -1,7 +1,5 @@
 name: 覚えたことを本体に組み込む
 on:
-  schedule:
-    - cron: '17,47 * * * *'
   workflow_dispatch:
     inputs:
       entry:
@@ -19,7 +17,6 @@ jobs:
         with:
           ref: main
       - run: |
-          export INBOX="https://ntfy.sh/$(echo "$GITHUB_REPOSITORY" | tr 'A-Z' 'a-z' | sed -E 's/[^a-z0-9]+/-/g')-learn"
           node tools/learn.js
         env:
           ENTRY: ${{ inputs.entry }}

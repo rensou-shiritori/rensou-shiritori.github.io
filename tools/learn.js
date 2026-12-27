@@ -5,7 +5,7 @@ const MAX_RUN = 100, MAX_ALL = 3000, WAIT = 60 * 864e5;
 (async () => {
   let text = '';
   if (process.env.INBOX_FILE) text = fs.readFileSync(process.env.INBOX_FILE, 'utf8');
-  else { const r = await fetch(process.env.INBOX + '/json?poll=1&since=12h'); if (!r.ok) throw Error('inbox ' + r.status); text = await r.text(); }
+  else if (process.env.INBOX) { const r = await fetch(process.env.INBOX + '/json?poll=1&since=12h'); if (!r.ok) throw Error('inbox ' + r.status); text = await r.text(); }
   const buf = fs.readFileSync(at('vectors.bin'));
   Brain.init(fs.readFileSync(at('words.txt'), 'utf8'), buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length));
   const data = read('learned.json'); let pend = read('pending.json').filter(p => Date.now() - p.t < WAIT);
