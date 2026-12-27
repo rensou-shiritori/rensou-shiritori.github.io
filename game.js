@@ -26,7 +26,16 @@ const last = r => big(r.replace(/ー+$/, '').slice(-1));
 const plain = c => c.normalize('NFD')[0];
 const joins = (need, r) => first(r) === need || (S.loose && plain(first(r)) === plain(need));
 
-const STARTERS = ['うみ', 'さくら', 'おまつり', 'ゆき', 'なつやすみ', 'ねこ', 'はなび', 'たいよう', 'ひこうき', 'おにぎり', 'まくら', 'あめ', 'ピアノ', 'すいか', 'えいが', 'つき', 'もり', 'カレー', 'でんしゃ', 'こおり', 'クリスマス', 'ともだち', 'ゆうえんち'];
+/* さいしょの言葉と、2人とも続けられなかった時の新しい言葉。ここからランダムに選ぶ */
+const STARTERS = `うみ さくら おまつり ゆき なつやすみ ねこ はなび たいよう ひこうき おにぎり まくら あめ ピアノ すいか えいが つき もり カレー でんしゃ こおり クリスマス ともだち
+  ゆうえんち いぬ うさぎ くま ぞう さる とり さかな くじら いるか かめ かえる ちょうちょ はち あり ひつじ うし うま ねずみ きつね たぬき パンダ
+  やま かわ そら ほし くも かぜ にじ かみなり いけ しま すなはま はな もみじ ひまわり たけ きのこ りんご ぶどう バナナ いちご もも トマト
+  たまねぎ じゃがいも かぼちゃ とうもろこし たまご ぎゅうにゅう チーズ ケーキ チョコレート アイスクリーム せんべい もち すし そば ピザ ハンバーガー サンドイッチ おちゃ コーヒー ジュース がっこう
+  せんせい つくえ いす こくご たいいく うんどうかい えんそく きゅうしょく テスト しゅくだい いしゃ けいさつ しょうぼうしゃ えき くるま じてんしゃ ふね ロケット しんごう はし みち すべりだい
+  ブランコ デパート コンビニ いえ まど かぎ とけい かがみ テレビ れいぞうこ せんたくき おふろ タオル かさ ぼうし めがね くつ てぶくろ マフラー ゆかた きもの
+  ゆびわ さいふ てがみ きって えんぴつ けしごむ ノート はさみ のり おりがみ ギター たいこ うた カラオケ ダンス サッカー やきゅう すもう じゅうどう プール スキー つり
+  キャンプ ゲーム トランプ まんが アニメ にんじゃ さむらい おに おばけ まほう かいぞく たからもの しろ サンタクロース おしょうがつ おとしだま ひなまつり たなばた たんじょうび プレゼント
+  けっこんしき はる なつ あき ふゆ よる あさ ゆうひ ゆめ なみだ えがお`.split(/\s+/);
 const pick = not => { const a = STARTERS.filter(w => !not.includes(kana(w))), b = a.length ? a : STARTERS; return b[Math.floor(Math.random() * b.length)]; };
 
 /* ---- 保存（この端末のブラウザだけ） ---- */
@@ -385,19 +394,15 @@ const FIELDS = ['n1', 'n2', 'judge', 'level', 'hearts', 'limit', 'loose'];
 const conf = load('conf', {});
 for (const f of FIELDS) { if (conf[f] != null) $(f).value = conf[f]; $(f).addEventListener('change', keep); }
 function keep() { store('conf', Object.fromEntries(FIELDS.map(f => [f, $(f).value]))); }
-$('first').value = pick([]);
-$('shuffle').onclick = () => { $('first').value = pick([kana($('first').value)]); };
 const setupErr = t => { $('setupErr').textContent = t; $('setupErr').hidden = !t; };
-function valid() {
-  const r = kana($('first').value), ok = isKana(r) && last(r) !== 'ん';
-  setupErr(ok ? '' : 'さいしょの言葉は、「ん」で終わらないひらがなかカタカナにしてね。'); if (ok) keep(); else $('more').open = true; return ok;
-}
+/* 最近使った言葉をさけて選ぶ */
+function firstWord() { const old = load('firsts', []), w = pick(old); store('firsts', [...old, kana(w)].slice(-40)); return w; }
 /* 「だれかと対戦」は、だれとでも同じ条件になるように決まったルールで始める */
 const STD = { hearts: '3', judge: 'ku', level: 'mid', limit: '120', loose: '1' };
 let auto = false;
 function begin(n2) {
   const cf = f => role === 'host' && auto ? STD[f] : $(f).value;
-  const word = $('first').value.trim(), r = kana(word), max = +cf('hearts');
+  const word = firstWord(), r = kana(word), max = +cf('hearts');
   ctl = null; past = []; inKey = ''; $('ans').value = $('why').value = '';
   S = { names: [$('n1').value.trim() || 'プレイヤー1', n2 || $('n2').value.trim() || 'プレイヤー2'], lives: [max, max], hints: [2, 2], max, turn: 0,
     judge: cf('judge'), level: cf('level'), limit: +cf('limit'), loose: cf('loose') === '1', auto: role === 'host' && auto,
@@ -409,7 +414,7 @@ function setup() {
   if (role !== 'guest' && S && !S.over) { S.busy = false; saved = S; save(); }
   net.close(true); role = 'local'; S = null; $('enter').disabled = false;
   if (location.search) history.replaceState(null, '', location.pathname);
-  $('resume').hidden = !saved; document.body.className = ''; $('first').value = pick([kana($('first').value)]); show('setup');
+  $('resume').hidden = !saved; document.body.className = ''; show('setup');
   if ($('judge').value === 'ku') loadBrain().catch(() => {});
 }
 const cleanPw = s => kana(s).toLowerCase().slice(0, 20);
@@ -426,9 +431,9 @@ async function find(pw, name) {
   try { await net.seek(pw ? 'pw-' + await pwId(cleanPw(pw)) : 'auto', name); } catch { netErr(); }
 }
 
-$('start').onclick = () => { if (valid()) { role = 'local'; begin(); } };
-$('auto').onclick = () => { $('first').value = pick([]); if (valid()) find('', $('n1').value.trim()); };
-$('meet').onclick = () => { const p = $('pw').value.trim(); if (!cleanPw(p)) { setupErr('合言葉を入れてね。'); return $('pw').focus(); } if (valid()) find(p, $('n1').value.trim()); };
+$('start').onclick = () => { keep(); setupErr(''); role = 'local'; begin(); };
+$('auto').onclick = () => { keep(); setupErr(''); find('', $('n1').value.trim()); };
+$('meet').onclick = () => { const p = $('pw').value.trim(); if (!cleanPw(p)) { setupErr('合言葉を入れてね。'); return $('pw').focus(); } keep(); setupErr(''); find(p, $('n1').value.trim()); };
 $('pw').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) $('meet').click(); };
 $('pw').value = load('pw', '');
 $('share').onclick = async () => {
@@ -437,7 +442,7 @@ $('share').onclick = async () => {
 };
 if (navigator.share) $('share').textContent = '招待リンクを送る';
 $('enter').onclick = () => { const n = $('gname').value.trim(); store('gname', n); if (linkPw) { $('n1').value = n; keep(); return find(linkPw, n); } $('enter').disabled = true; net.join(roomCode, n).catch(() => { $('enter').disabled = false; netErr(); }); };
-$('again').onclick = () => { if (role === 'guest') return; $('first').value = pick([S.chain[0].reading]); begin(S.names[1]); };
+$('again').onclick = () => { if (role === 'guest') return; begin(S.names[1]); };
 $('home').onclick = $('quit').onclick = $('leave').onclick = setup;
 $('resume').onclick = () => {
   if (!saved) return; const g = saved; past = []; inKey = '';
