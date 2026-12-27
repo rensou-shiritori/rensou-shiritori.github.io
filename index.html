@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>連想しりとり</title>
-<meta name="claude:search" content="2人対戦の連想しりとりゲーム。普通のしりとりに「前の言葉から連想できること」というルールを足し、ミニくーちゃんが意味の近さと言葉の使われ方を調べて判定する。連想度を100点満点で採点し、10回ずつの合計点を競う。スマホ1台でもオンラインでも遊べて、番が変わると画面の色が黄色と水色に切り替わる。ハート、ヒント、パス、説明しての再判定つき。word chain game, shiritori, party game.">
+<meta name="claude:search" content="2人対戦の連想しりとりゲーム。普通のしりとりに「前の言葉から連想できること」というルールを足し、ミニくーちゃんが意味の近さと言葉の使われ方を調べて判定する。連想できているかをOKかNGで判定し、ハートがなくなった方が負け。スマホ1台でもオンラインでも遊べて、番が変わると画面の色が黄色と水色に切り替わる。ハート、ヒント、パス、説明しての再判定つき。word chain game, shiritori, party game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="連想しりとり">
@@ -71,8 +71,6 @@ details summary::after{content:"＋";margin-left:auto}details[open] summary::aft
   <div class="net"><h2>1台を2人で使う</h2>
     <label for="n2">もう1人の名前<span class="row"><input id="n2" maxlength="8" autocomplete="off" placeholder="プレイヤー2"><button id="start" style="flex:none;border:2px solid var(--ink)">はじめる</button></span></label></div>
   <details id="more"><summary>くわしい設定</summary><label for="first" style="margin-bottom:10px">さいしょの言葉<span class="row"><input id="first" maxlength="15" autocomplete="off"><button type="button" id="shuffle" style="flex:none;border:2px solid var(--ink)">変える</button></span></label><div class="opts">
-    <label for="mode">勝負のしかた<select id="mode"><option value="pts" selected>連想度の合計点</option><option value="life">ハートがなくなるまで</option></select></label>
-    <label for="rounds">1人の回数<select id="rounds"><option value="5">5回</option><option value="10" selected>10回</option><option value="20">20回</option></select></label>
     <label for="judge">判定する人<select id="judge"><option value="ku">ミニくーちゃん</option><option value="us">ふたりで</option></select></label>
     <label for="level">きびしさ<select id="level"><option value="soft">あまめ</option><option value="mid" selected>ふつう</option><option value="hard">きびしめ</option></select></label>
     <label for="hearts">ハート<select id="hearts"><option>1</option><option selected>3</option><option>5</option></select></label>
@@ -80,8 +78,8 @@ details summary::after{content:"＋";margin-left:auto}details[open] summary::aft
     <label for="loose" style="grid-column:1/-1">濁点・半濁点<select id="loose"><option value="1" selected>ゆるめ（「ぎ」→「き」もOK）</option><option value="0">そのまま（「ぎ」→「ぎ」だけ）</option></select></label>
   </div></details>
   <details id="learnBox"><summary>くーちゃんが覚えたこと</summary><style>#learned{list-style:none;margin:8px 0;padding:0;max-height:300px;overflow:auto}#learned li{display:flex;gap:8px;align-items:center;font-size:14px;border-bottom:1px solid var(--line)}#learned span{flex:1;overflow-wrap:anywhere}#learned button{flex:none;font-size:13px}</style>
-    <p class="note">くーちゃんが理解できた説明は、この端末で次から採点に使うよ。オンラインで対戦すると、おたがいの覚えたこと（説明文も）が相手の端末に伝わるから、個人的なことは書かないでね。</p><p class="note" id="learnNone" style="margin-top:8px;font-weight:700">まだ教わったことはないよ。</p><ul id="learned"></ul><button id="copyL" style="border:2px solid var(--ink)" hidden>全部コピー</button></details>
-  <details><summary>ルール</summary><p class="note">前の言葉の最後の音で始まり、しかも前の言葉から連想できる言葉をつなぐよ。くーちゃんが連想度を100点満点で採点して、10回ずつ言った合計が高い方の勝ち。連想がNG、「ん」で終わる、パス、時間切れは0点で、1回分に数えるよ。採点は「意味の近さ」「思いつきやすさ」「一緒に使われているか」「つながりの濃さ」の4項目が25点ずつ。ミニくーちゃんは言葉の意味と使われ方を調べて計算しているよ。使われ方を調べられない時は、意味だけで採点するよ。</p><p class="note">「ハートがなくなるまで」を選ぶと、NG、パス、時間切れでハートが1つ減り、なくなるか「ん」で終わったら負け。</p><p class="note">NGでも1回だけ理由を説明して再判定してもらえるよ。くーちゃんが知らない言葉も、説明すれば覚えてくれるよ。教わった言葉は合計60点まで。小さい「ゃ」は「や」、のばす音「ー」はその前の音でつないでね。続けて2人ともパスしたら、新しい言葉に変わるよ。</p></details>
+    <p class="note">くーちゃんが理解できた説明は、この端末で次からの判定に使うよ。オンラインで対戦すると、おたがいの覚えたこと（説明文も）が相手の端末に伝わるから、個人的なことは書かないでね。</p><p class="note" id="learnNone" style="margin-top:8px;font-weight:700">まだ教わったことはないよ。</p><ul id="learned"></ul><button id="copyL" style="border:2px solid var(--ink)" hidden>全部コピー</button></details>
+  <details><summary>ルール</summary><p class="note">前の言葉の最後の音で始まり、しかも前の言葉から連想できる言葉をつなぐよ。連想できているかは、ミニくーちゃんが言葉の意味と使われ方を調べて、OKかNGかで決めるよ。</p><p class="note">NG、パス、時間切れでハートが1つ減って、なくなったら負け。「ん」で終わる言葉を言っても負け。</p><p class="note">NGでも1回だけ理由を説明して再判定してもらえるよ。くーちゃんが知らない言葉も、説明すれば覚えてくれるよ。小さい「ゃ」は「や」、のばす音「ー」はその前の音でつないでね。続けて2人ともパスしたら、新しい言葉に変わるよ。</p></details>
 </div>
 </section>
 
@@ -114,7 +112,6 @@ details summary::after{content:"＋";margin-left:auto}details[open] summary::aft
 #log{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:6px}
 #log li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;background:var(--card);border-radius:14px;padding:8px 14px}
 #log b{font-size:18px}#log span{font-size:13px}#log em{grid-column:1/-1;font-style:normal;font-size:14px}
-#log .dots{color:var(--pink);font-size:18px;font-weight:700;align-self:center}#log .parts{font-size:13px;opacity:.75}
 </style>
 <div class="bar"><div class="pl" id="pl0"><b></b><span class="h"></span></div><button id="quit">やめる</button><div class="pl" id="pl1"><b></b><span class="h"></span></div></div>
 <div class="say"><div id="kuGame"></div><div class="bub" id="bub" role="status"></div></div>
@@ -131,12 +128,12 @@ details summary::after{content:"＋";margin-left:auto}details[open] summary::aft
 <section id="end" hidden>
 <style>#end{text-align:center}#end .ku{width:150px;margin:20px auto 0}#end h2{font-size:clamp(32px,10vw,48px);overflow-wrap:anywhere}#end .panel{margin:16px 0;text-align:left}#end .panel p{margin:0}.big{font-size:30px}</style>
 <div id="kuEnd"></div><h2 id="winner"></h2><p id="reason" style="font-weight:700"></p>
-<div class="panel"><p><span class="big pop" id="count"></span> つながったよ</p><p id="best"></p></div>
+<div class="panel"><p><span class="big pop" id="count"></span> つながったよ</p></div>
 <div class="row"><button id="home">設定にもどる</button><button class="go" id="again">もう一回</button></div>
 </section>
 </main>
 
-<script src="brain.js?v=1798407918"></script>
-<script src="game.js?v=1798407918"></script>
+<script src="brain.js?v=1798409297"></script>
+<script src="game.js?v=1798409297"></script>
 </body>
 </html>

@@ -99,7 +99,6 @@ const me = () => role === 'host' ? 0 : role === 'guest' ? 1 : null;
 const save = () => { if (role !== 'guest') store('game', S && !S.over ? S : null); };
 const cur = () => S.chain[S.chain.length - 1];
 const other = () => 1 - S.turn;
-const isPts = () => S.mode === 'pts';
 const say = (t, face = 'idle') => { S.msg = t; S.face = face; };
 const remember = () => { past.push(JSON.stringify(S)); if (past.length > 20) past.shift(); };
 
@@ -117,8 +116,8 @@ function paint() {
     $('pl' + i).className = 'pl' + (i === S.turn ? ' on' : '');
     $('pl' + i).firstChild.textContent = S.names[i] + (me() === i ? '（自分）' : '');
     const h = $('pl' + i).lastChild;
-    h.textContent = isPts() ? S.pts[i] + '点 ' + Math.min(S.rounds, S.turns[i] + (i === S.turn ? 1 : 0)) + '/' + S.rounds : '♥'.repeat(S.lives[i]) + '♡'.repeat(S.max - S.lives[i]);
-    h.setAttribute('aria-label', isPts() ? S.pts[i] + '点、' + S.rounds + '回中' + S.turns[i] + '回終了' : 'ハート' + S.lives[i]);
+    h.textContent = '♥'.repeat(S.lives[i]) + '♡'.repeat(S.max - S.lives[i]);
+    h.setAttribute('aria-label', 'ハート' + S.lives[i]);
   }
   $('kuGame').dataset.face = S.face; $('bub').textContent = S.msg;
   $('word').textContent = cur().word; $('who').textContent = S.names[S.turn];
@@ -128,7 +127,7 @@ function paint() {
   for (const b of document.querySelectorAll('#play button,#appeal button')) b.disabled = S.busy;
   $('ans').readOnly = S.busy;
   $('hint').hidden = S.judge === 'us'; $('hint').textContent = 'ヒント あと' + S.hints[S.turn]; $('hint').disabled = S.busy || !S.hints[S.turn];
-  $('pass').textContent = isPts() ? 'パス 0点' : 'パス ♥−1'; $('why').placeholder = S.step === 'define' ? '例：海にすむ青い魚' : '例：節分の豆まきで鬼に投げるから'; $('giveup').textContent = S.step === 'define' ? '別の言葉にする' : isPts() ? 'あきらめる 0点' : 'あきらめる ♥−1';
+  $('why').placeholder = S.step === 'define' ? '例：海にすむ青い魚' : '例：節分の豆まきで鬼に投げるから'; $('giveup').textContent = S.step === 'define' ? '別の言葉にする' : 'あきらめる ♥−1';
   $('undo').hidden = role !== 'local'; $('undo').disabled = S.busy || !past.length;
   $('clock').hidden = !S.limit;
   const key = S.chain.length + '/' + S.turn + '/' + S.miss;
@@ -140,18 +139,15 @@ function paint() {
     const li = document.createElement('li'), add = (t, s, k) => { const e = document.createElement(t); e.textContent = s; if (k) e.className = k; li.append(e); return e; };
     const b = add('b', c.word);
     if (kana(c.word) !== c.reading) { const r = document.createElement('span'); r.textContent = '（' + c.reading + '）'; b.append(r); }
-    add('span', c.score ? c.score + '点' : '', 'dots');
     add('em', (c.by < 0 ? 'スタート' : S.names[c.by]) + (c.note ? '：' + c.note : ''));
-    if (c.parts) add('em', c.parts.map(x => x.join(' ')).join('　') + (c.parts.length > 1 && !c.parts.some(x => x[0] === '使われ方') ? '（使われ方は調べられず）' : ''), 'parts');
     log.append(li);
   });
 }
 function paintEnd() {
-  const { loser, why } = S.end, linked = S.chain.filter(c => c.by >= 0), best = linked.filter(c => c.score).sort((a, b) => b.score - a.score)[0];
+  const { loser, why } = S.end, linked = S.chain.filter(c => c.by >= 0);
   document.body.className = 't' + (loser === 1 ? 0 : 1);
   $('winner').textContent = loser < 0 ? '引き分け！' : S.names[1 - loser] + 'の勝ち！'; $('reason').textContent = why;
-  $('count').textContent = linked.length + '語'; $('best').hidden = !best;
-  if (best) { const p = S.chain[S.chain.indexOf(best) - 1]; $('best').textContent = `くーちゃんのお気に入り：${p.word} → ${best.word}（${S.names[best.by]}、${best.score}点）`; }
+  $('count').textContent = linked.length + '語';
   $('again').disabled = role === 'guest'; $('again').textContent = role === 'guest' ? '相手の「もう一回」を待ってるよ' : 'もう一回';
   show('end');
 }
@@ -159,20 +155,15 @@ function paintEnd() {
 const resetClock = () => { left = S.limit; };
 const nudge = t => { S.busy = false; S.step = 'play'; S.try = null; S.shake = (S.shake || 0) + 1; say(t, 'ng'); draw(); };
 function finish(loser, why) { S.over = true; S.busy = false; S.end = { loser, why }; saved = null; past = []; draw(); }
-function doneAll() {
-  if (!isPts() || S.turns.some(t => t < S.rounds)) return false;
-  const [a, b] = S.pts;
-  finish(a === b ? -1 : a > b ? 1 : 0, `${S.names[0]} ${a}点 対 ${S.names[1]} ${b}点`); return true;
-}
 function hurt() {
   S.lives[S.turn]--; if (S.lives[S.turn] > 0) return true;
   finish(S.turn, S.names[S.turn] + 'のハートがなくなったよ'); return false;
 }
-/* 番を相手にわたす（パス、時間切れ、点数勝負のNG） */
+/* 番を相手にわたす（パス、時間切れ） */
 function skip(label) {
   remember(); const who = S.names[S.turn];
   S.step = 'play'; S.try = null; S.busy = false; S.miss++;
-  if (isPts()) { S.turns[S.turn]++; if (doneAll()) return; } else if (!hurt()) return;
+  if (!hurt()) return;
   S.turn = other(); S.skips++;
   if (S.skips >= 2) {
     const w = pick(S.chain.map(c => c.reading));
@@ -181,16 +172,14 @@ function skip(label) {
   } else say(`${who}は${label}。同じ言葉から${S.names[S.turn]}がつないでね。`);
   resetClock(); draw();
 }
-function accept(t, note, score, parts) {
+function accept(t, note) {
   remember();
-  S.chain.push({ word: t.word, reading: t.reading, by: S.turn, note, score, parts });
-  if (isPts()) { S.pts[S.turn] += score; S.turns[S.turn]++; if (doneAll()) return; }
+  S.chain.push({ word: t.word, reading: t.reading, by: S.turn, note });
   S.step = 'play'; S.try = null; S.skips = 0; S.turn = other();
-  say((parts ? score + '点！ ' : 'OK！ ') + (note || `「${t.word}」でつながったよ`), 'ok'); resetClock(); draw();
+  say('OK！ ' + (note || `「${t.word}」でつながったよ`), 'ok'); resetClock(); draw();
 }
 function reject(note, canAppeal) {
   if (canAppeal) { S.step = 'appeal'; say('NG！ ' + note + ' どうつながるか、1回だけ説明できるよ。', 'ng'); return draw(); }
-  if (isPts()) return skip('NGで0点');
   remember(); S.step = 'play'; S.try = null; S.miss++;
   if (!hurt()) return;
   say(`NG、ハート−1。${note} 別の言葉でもう一回！`, 'ng'); resetClock(); draw();
@@ -199,7 +188,7 @@ function chainCheck(word, r) {
   const need = last(cur().reading);
   if (!joins(need, r)) { nudge(`「${need}」から始まる言葉にしてね。「${word}」は「${first(r)}」からだよ。`); return false; }
   if (S.chain.some(c => c.reading === r)) { nudge(`「${word}」はもう出たよ。別の言葉にしてね。`); return false; }
-  if (last(r) === 'ん') { if (isPts()) skip(`「${word}」が「ん」で終わって0点`); else finish(S.turn, `「${word}」は「ん」で終わっちゃった`); return false; }
+  if (last(r) === 'ん') { finish(S.turn, `「${word}」は「ん」で終わっちゃった`); return false; }
   return true;
 }
 
@@ -236,7 +225,7 @@ async function rate(word, reading, my) {
   const gone = () => ctl !== my, prev = cur();
     const res = await Brain.judge(prev.word, word, S.level, my.signal); if (gone()) return;
     S.busy = false; S.try = { word, reading };
-    if (res.link) accept(S.try, res.note, res.score, res.parts); else reject(res.note, true);
+    if (res.link) accept(S.try, res.note); else reject(res.note, true);
 }
 const ACT = {
   word: v => S.step === 'play' && submit(v),
@@ -254,7 +243,7 @@ const ACT = {
     }
     const r = Brain.appeal(cur().word, S.try.word, v, S.level);
     if (r.link) teachPair(cur().word, S.try.word, v);
-    if (r.link) accept(S.try, r.note, r.score, r.parts); else reject(r.note, false);
+    if (r.link) accept(S.try, r.note); else reject(r.note, false);
   },
   giveup: () => S.step === 'define' ? (S.step = 'play', S.try = null, S.miss++, say('別の言葉でつないでね。'), draw()) : S.step === 'appeal' && reject('', false),
   hint: async () => {
@@ -265,7 +254,7 @@ const ACT = {
     if (h) { S.hints[S.turn]--; say('ヒント：' + h); } else say('この言葉はヒントが見つからなかった、ごめんね。', 'ng');
     draw();
   },
-  vote: v => { if (S.step !== 'vote') return; if (v) accept(S.try, '', 0); else reject('', false); }
+  vote: v => { if (S.step !== 'vote') return; if (v) accept(S.try, ''); else reject('', false); }
 };
 /* 相手の番の操作は受け付けない */
 function act(who, type, v) {
@@ -392,14 +381,10 @@ const net = (() => {
 })();
 
 /* ---- 設定画面 ---- */
-const FIELDS = ['n1', 'n2', 'mode', 'rounds', 'judge', 'level', 'hearts', 'limit', 'loose'];
+const FIELDS = ['n1', 'n2', 'judge', 'level', 'hearts', 'limit', 'loose'];
 const conf = load('conf', {});
 for (const f of FIELDS) { if (conf[f] != null) $(f).value = conf[f]; $(f).addEventListener('change', keep); }
-function keep() { store('conf', Object.fromEntries(FIELDS.map(f => [f, $(f).value]))); view(); }
-function view() {
-  const us = $('judge').value === 'us'; if (us) $('mode').value = 'life'; $('mode').disabled = us;
-  const p = $('mode').value === 'pts'; $('rounds').disabled = !p; $('hearts').disabled = p;
-}
+function keep() { store('conf', Object.fromEntries(FIELDS.map(f => [f, $(f).value]))); }
 $('first').value = pick([]);
 $('shuffle').onclick = () => { $('first').value = pick([kana($('first').value)]); };
 const setupErr = t => { $('setupErr').textContent = t; $('setupErr').hidden = !t; };
@@ -408,14 +393,14 @@ function valid() {
   setupErr(ok ? '' : 'さいしょの言葉は、「ん」で終わらないひらがなかカタカナにしてね。'); if (ok) keep(); else $('more').open = true; return ok;
 }
 /* 「だれかと対戦」は、だれとでも同じ条件になるように決まったルールで始める */
-const STD = { mode: 'pts', rounds: '10', hearts: '3', judge: 'ku', level: 'mid', limit: '120', loose: '1' };
+const STD = { hearts: '3', judge: 'ku', level: 'mid', limit: '120', loose: '1' };
 let auto = false;
 function begin(n2) {
   const cf = f => role === 'host' && auto ? STD[f] : $(f).value;
   const word = $('first').value.trim(), r = kana(word), max = +cf('hearts');
   ctl = null; past = []; inKey = ''; $('ans').value = $('why').value = '';
   S = { names: [$('n1').value.trim() || 'プレイヤー1', n2 || $('n2').value.trim() || 'プレイヤー2'], lives: [max, max], hints: [2, 2], max, turn: 0,
-    mode: cf('mode'), rounds: +cf('rounds'), pts: [0, 0], turns: [0, 0], judge: cf('judge'), level: cf('level'), limit: +cf('limit'), loose: cf('loose') === '1', auto: role === 'host' && auto,
+    judge: cf('judge'), level: cf('level'), limit: +cf('limit'), loose: cf('loose') === '1', auto: role === 'host' && auto,
     chain: [{ word, reading: r, by: -1 }], step: 'play', skips: 0, miss: 0, shake: 0, busy: false, try: null, over: false, room: role === 'host' ? net.code() : '' };
   say(`「${word}」から連想できて、「${last(r)}」で始まる言葉は？`); resetClock(); draw();
 }
@@ -424,7 +409,7 @@ function setup() {
   if (role !== 'guest' && S && !S.over) { S.busy = false; saved = S; save(); }
   net.close(true); role = 'local'; S = null; $('enter').disabled = false;
   if (location.search) history.replaceState(null, '', location.pathname);
-  $('resume').hidden = !saved; document.body.className = ''; $('first').value = pick([kana($('first').value)]); view(); show('setup');
+  $('resume').hidden = !saved; document.body.className = ''; $('first').value = pick([kana($('first').value)]); show('setup');
   if ($('judge').value === 'ku') loadBrain().catch(() => {});
 }
 const cleanPw = s => kana(s).toLowerCase().slice(0, 20);
@@ -435,7 +420,7 @@ const netErr = () => net.status('通信の部品を読み込めなかったよ�
 async function find(pw, name) {
   S = null; saved = null; auto = !pw; store('gname', name); store('pw', pw || load('pw', ''));
   $('linkBox').hidden = !pw; $('code').hidden = !pw; $('code').textContent = pw ? '「' + pw + '」' : '';
-  $('waitNote').textContent = pw ? '相手も同じ合言葉を入れるとつながるよ。リンクを送ってもOK。ルールは先に待っていた人の設定になるよ。' : 'このまま待っていてね。だれかが来たら自動で始まるよ。ルールは1人10回の合計点、1手2分まで。';
+  $('waitNote').textContent = pw ? '相手も同じ合言葉を入れるとつながるよ。リンクを送ってもOK。ルールは先に待っていた人の設定になるよ。' : 'このまま待っていてね。だれかが来たら自動で始まるよ。ルールはハート3つ、1手2分まで。';
   $('link').value = pw ? location.origin + location.pathname + '?pw=' + encodeURIComponent(pw) : '';
   lobby('相手をさがしてるよ', true);
   try { await net.seek(pw ? 'pw-' + await pwId(cleanPw(pw)) : 'auto', name); } catch { netErr(); }
