@@ -1,0 +1,33 @@
+name: 覚えたことを本体に組み込む
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+    inputs:
+      entry:
+        description: '手動で足す分（例 {"a":"おに","b":"いわし","why":"節分に鰯の頭を飾るから"}）'
+        required: false
+permissions:
+  contents: write
+concurrency: learn
+jobs:
+  learn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: |
+          export INBOX="https://ntfy.sh/$(echo "$GITHUB_REPOSITORY" | tr 'A-Z' 'a-z' | sed -E 's/[^a-z0-9]+/-/g')-learn"
+          node tools/learn.js
+        env:
+          ENTRY: ${{ inputs.entry }}
+      - name: 書き足した分を保存
+        run: |
+          git diff --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "覚えたことを自動で組み込み"
+          git pull --rebase
+          git push
